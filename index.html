@@ -519,14 +519,25 @@
   //     url: 'https://www.pib.gov.in/'
   //   }
   // ];
-  async function loadUpdates() {
-    const res = await fetch('http://localhost:3000/api/today');
-    const data = await res.json();
-    return data.updates;
-  }
+  let updates = [];
 
-  const updates = await loadUpdates();
-  renderNews();
+const API_URL = 'https://healthcare-bot-backend.onrender.com';
+// ↑ paste YOUR Render URL here
+
+async function loadUpdates() {
+  try {
+    const grid = document.getElementById('newsGrid');
+    grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#5a7782;padding:40px;">Loading latest updates...</p>';
+    const res = await fetch(`${API_URL}/api/today`);
+    const data = await res.json();
+    updates = data.updates;
+    renderNews();
+  } catch (e) {
+    console.error('Failed to load briefing:', e);
+    document.getElementById('newsGrid').innerHTML =
+      '<p style="grid-column:1/-1;text-align:center;color:#c62828;padding:40px;">Unable to load updates. Please refresh.</p>';
+  }
+}
 
   // === DATE & GREETING ===
   function setDateAndGreeting() {
@@ -585,8 +596,10 @@
   });
 
   // === INIT ===
+  // setDateAndGreeting();
+  // renderNews();
   setDateAndGreeting();
-  renderNews();
+  loadUpdates();
 </script>
 
 </body>
