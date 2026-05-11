@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HealthcareBot — Daily India Health Updates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --apollo-teal: #00838f;
+    --apollo-deep: #005662;
+    --apollo-light: #4fb3bf;
+    --apollo-bg: #f4f9fa;
+    --apollo-card: #ffffff;
+    --apollo-ink: #14313a;
+    --apollo-muted: #5a7782;
+    --apollo-line: #e1ecef;
+    --apollo-accent: #ff8b3d;
+    --apollo-success: #2e9d6e;
+    --shadow-sm: 0 1px 2px rgba(0, 70, 80, 0.06);
+    --shadow-md: 0 4px 14px rgba(0, 70, 80, 0.08);
+    --shadow-lg: 0 12px 32px rgba(0, 70, 80, 0.12);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--apollo-bg);
+    color: var(--apollo-ink);
+    line-height: 1.55;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* === HEADER === */
+  .topbar {
+    background: linear-gradient(135deg, var(--apollo-deep) 0%, var(--apollo-teal) 100%);
+    color: white;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-md);
+  }
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .bot-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: white;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.15);
+    position: relative;
+  }
+  .bot-avatar svg { width: 28px; height: 28px; color: var(--apollo-teal); }
+  .bot-avatar::after {
+    content: '';
+    position: absolute;
+    bottom: 2px; right: 2px;
+    width: 11px; height: 11px;
+    background: #2ed47a;
+    border: 2px solid white;
+    border-radius: 50%;
+  }
+  .brand-text h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+  .brand-text p {
+    font-size: 12px;
+    opacity: 0.85;
+    margin-top: 2px;
+  }
+  .topbar-meta {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 13px;
+  }
+  .meta-pill {
+    background: rgba(255,255,255,0.12);
+    padding: 7px 14px;
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  .meta-pill strong { font-weight: 600; }
+
+  /* === MAIN === */
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  /* === GREETING / BOT INTRO === */
+  .bot-greeting {
+    background: var(--apollo-card);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow-sm);
+    border-left: 4px solid var(--apollo-teal);
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .bot-greeting .mini-avatar {
+    flex-shrink: 0;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--apollo-teal), var(--apollo-deep));
+    display: grid; place-items: center;
+  }
+  .bot-greeting .mini-avatar svg { width: 22px; height: 22px; color: white; }
+  .greeting-body h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 24px;
+    color: var(--apollo-deep);
+    margin-bottom: 6px;
+  }
+  .greeting-body p {
+    color: var(--apollo-muted);
+    font-size: 14.5px;
+  }
+  .greeting-body .sources {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .source-chip {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    background: var(--apollo-bg);
+    color: var(--apollo-deep);
+    border-radius: 6px;
+    border: 1px solid var(--apollo-line);
+  }
+
+  /* === FILTER BAR === */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .filter-btn {
+    background: white;
+    border: 1px solid var(--apollo-line);
+    color: var(--apollo-muted);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .filter-btn:hover {
+    border-color: var(--apollo-teal);
+    color: var(--apollo-teal);
+  }
+  .filter-btn.active {
+    background: var(--apollo-teal);
+    color: white;
+    border-color: var(--apollo-teal);
+  }
+
+  /* === NEWS CARDS === */
+  .news-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 20px;
+  }
+  .news-card {
+    background: var(--apollo-card);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.25s ease;
+    border: 1px solid transparent;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .news-card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-3px);
+    border-color: var(--apollo-line);
+  }
+  .news-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--apollo-teal);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+  .news-card:hover::before { transform: scaleX(1); }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .card-number {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 32px;
+    color: var(--apollo-light);
+    line-height: 1;
+  }
+  .category-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 5px 10px;
+    border-radius: 6px;
+  }
+  .cat-policy { background: #e3f2fd; color: #1565c0; }
+  .cat-research { background: #f3e5f5; color: #7b1fa2; }
+  .cat-public { background: #fff3e0; color: #e65100; }
+  .cat-tech { background: #e8f5e9; color: #2e7d32; }
+  .cat-pharma { background: #fce4ec; color: #c2185b; }
+  .cat-alert { background: #ffebee; color: #c62828; }
+
+  .news-card h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 18.5px;
+    color: var(--apollo-ink);
+    line-height: 1.3;
+    margin-bottom: 10px;
+    letter-spacing: -0.005em;
+  }
+  .news-card p {
+    color: var(--apollo-muted);
+    font-size: 14px;
+    flex-grow: 1;
+    margin-bottom: 16px;
+  }
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 14px;
+    border-top: 1px solid var(--apollo-line);
+    font-size: 12.5px;
+  }
+  .source-name {
+    color: var(--apollo-deep);
+    font-weight: 600;
+  }
+  .timestamp {
+    color: var(--apollo-muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .read-more {
+    color: var(--apollo-teal);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+    margin-top: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: gap 0.2s ease;
+  }
+  .read-more:hover { gap: 8px; }
+
+  /* === FOOTER === */
+  footer {
+    text-align: center;
+    padding: 40px 32px;
+    color: var(--apollo-muted);
+    font-size: 13px;
+    border-top: 1px solid var(--apollo-line);
+    margin-top: 40px;
+  }
+  footer a { color: var(--apollo-teal); text-decoration: none; }
+
+  /* === REFRESH BTN === */
+  .refresh-fab {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--apollo-teal);
+    border: none;
+    color: white;
+    cursor: pointer;
+    box-shadow: var(--shadow-lg);
+    display: grid;
+    place-items: center;
+    transition: all 0.2s ease;
+  }
+  .refresh-fab:hover {
+    transform: scale(1.08) rotate(180deg);
+    background: var(--apollo-deep);
+  }
+
+  @media (max-width: 720px) {
+    .topbar-inner { padding: 14px 18px; flex-wrap: wrap; }
+    .container { padding: 20px 16px; }
+    .bot-greeting { padding: 20px; flex-direction: column; gap: 12px; }
+    .news-grid { grid-template-columns: 1fr; }
+    .topbar-meta { flex-wrap: wrap; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="bot-avatar">
+        <!-- caduceus / medical icon -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2v20M5 8c0 2 1 3 3 3s3-1 3-3-1-3-3-3M19 8c0 2-1 3-3 3s-3-1-3-3 1-3 3-3M5 16c0 2 1 3 3 3s3-1 3-3M19 16c0 2-1 3-3 3s-3-1-3-3"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>HealthcareBot</h1>
+        <p>India Health Sector · Daily Trusted Briefing</p>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <div class="meta-pill"><strong id="todayDate">—</strong></div>
+      <div class="meta-pill"><strong>10</strong> updates today</div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="bot-greeting">
+    <div class="mini-avatar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+    </div>
+    <div class="greeting-body">
+      <h2 id="greeting">Good morning — here's your India health briefing.</h2>
+      <p>I've curated the 10 most significant updates from India's health sector today, drawn only from government and peer-reviewed sources. Tap any card for the full story.</p>
+      <div class="sources">
+        <span class="source-chip">MoHFW</span>
+        <span class="source-chip">ICMR</span>
+        <span class="source-chip">PIB</span>
+        <span class="source-chip">AIIMS</span>
+        <span class="source-chip">DD News</span>
+        <span class="source-chip">IndiaAI</span>
+        <span class="source-chip">FICCI Pharma</span>
+        <span class="source-chip">Medical Dialogues</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="filter-bar" id="filterBar">
+    <button class="filter-btn active" data-cat="all">All updates</button>
+    <button class="filter-btn" data-cat="policy">Policy</button>
+    <button class="filter-btn" data-cat="research">Research</button>
+    <button class="filter-btn" data-cat="public">Public Health</button>
+    <button class="filter-btn" data-cat="tech">Health Tech</button>
+    <button class="filter-btn" data-cat="pharma">Pharma</button>
+    <button class="filter-btn" data-cat="alert">Alerts</button>
+  </div>
+
+  <section class="news-grid" id="newsGrid"></section>
+
+</main>
+
+<button class="refresh-fab" onclick="renderNews()" title="Refresh feed">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23 4v6h-6M1 20v-6h6"/>
+    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+  </svg>
+</button>
+
+<footer>
+  <p>HealthcareBot · A daily curation from India's most trusted health sources.</p>
+  <p style="margin-top:6px;opacity:0.7;">Built by Artmetech · Sources are publicly available government and accredited publications.</p>
+</footer>
+
+<script>
+  // === DATA: 10 curated updates from trusted Indian health sources ===
+  // Sources: MoHFW (mohfw.gov.in), ICMR (icmr.gov.in), PIB (pib.gov.in),
+  // AIIMS, DD News, IndiaAI/MeitY, Medical Dialogues, FICCI.
+  // const updates = [
+  //   {
+  //     category: 'tech',
+  //     catLabel: 'Health Tech',
+  //     headline: 'IndiaAI & ICMR sign MoU for nationwide AI healthcare ecosystem',
+  //     summary: 'IndiaAI and ICMR signed an MoU to integrate AI into biomedical research, diagnostics & public health, combining IndiaAI compute infrastructure with ICMR\'s MIDAS framework on the AIKosh platform.',
+  //     source: 'MeitY / ICMR',
+  //     time: 'May 8, 2026',
+  //     url: 'https://www.pib.gov.in/'
+  //   },
+  //   {
+  //     category: 'alert',
+  //     catLabel: 'Health Alert',
+  //     headline: 'Hantavirus surveillance activated for Indian nationals on MV Hondius',
+  //     summary: 'Union Health Ministry activated surveillance after hantavirus cases on the MV Hondius cruise ship — eight probable infections, three deaths. Two asymptomatic Indian nationals onboard; WHO assesses global risk as low.',
+  //     source: 'MoHFW',
+  //     time: 'May 10, 2026',
+  //     url: 'https://mohfw.gov.in/'
+  //   },
+  //   {
+  //     category: 'policy',
+  //     catLabel: 'Policy',
+  //     headline: 'Maharashtra approves ₹3,708 cr JICA-funded healthcare project',
+  //     summary: 'CM Devendra Fadnavis-led cabinet cleared a Japan International Cooperation Agency-backed project to strengthen medical education, nursing, and healthcare delivery across Maharashtra.',
+  //     source: 'Maharashtra Govt / DD News',
+  //     time: 'May 5, 2026',
+  //     url: 'https://ddnews.gov.in/en/category/health/'
+  //   },
+  //   {
+  //     category: 'research',
+  //     catLabel: 'Research',
+  //     headline: 'India hosts 1st BRICS Health Working Group meeting for 2026',
+  //     summary: 'MoHFW convened delegates from nine BRICS nations to advance cooperation on TB, NCDs, digital health, and pandemic preparedness — strengthening India\'s position in multilateral public health.',
+  //     source: 'MoHFW',
+  //     time: 'May 7, 2026',
+  //     url: 'https://mohfw.gov.in/'
+  //   },
+  //   {
+  //     category: 'pharma',
+  //     catLabel: 'Pharma',
+  //     headline: 'India Pharma 2026 opens in New Delhi (9th edition)',
+  //     summary: 'Department of Pharmaceuticals, in collaboration with FICCI, opened the 9th edition of India\'s flagship pharma event — focused on innovation, exports & API self-reliance.',
+  //     source: 'Dept. of Pharmaceuticals',
+  //     time: 'May 6, 2026',
+  //     url: 'https://pharmaceuticals.gov.in/'
+  //   },
+  //   {
+  //     category: 'public',
+  //     catLabel: 'Public Health',
+  //     headline: '1.84 lakh Ayushman Arogya Mandirs now operational across India',
+  //     summary: 'AAM network has reached 1,84,235 centres — including 30,817 in tribal districts and 24,327 in aspirational districts. Over 426.6 million teleconsultations delivered through these primary care hubs.',
+  //     source: 'MoHFW / PIB',
+  //     time: 'Updated Feb 2026',
+  //     url: 'https://www.pib.gov.in/'
+  //   },
+  //   {
+  //     category: 'research',
+  //     catLabel: 'Research',
+  //     headline: 'ICMR opens EoI for SHetA2 cervical cancer drug technology transfer',
+  //     summary: 'ICMR invites Expression of Interest for transfer of SHetA2, a drug candidate for HPV-induced cervical dysplasia and cervical cancer — last date May 20, 2026. A landmark step in indigenous oncology.',
+  //     source: 'ICMR',
+  //     time: 'May 2026',
+  //     url: 'https://www.icmr.gov.in/whats-new'
+  //   },
+  //   {
+  //     category: 'policy',
+  //     catLabel: 'Policy',
+  //     headline: '2-Day National Conference on Rare Diseases held in New Delhi',
+  //     summary: 'Health Secretary Punya Salila Srivastava highlighted innovation, early diagnosis and stronger collaboration. Centres of Excellence expanded from 8 to 15; financial assistance enhanced to ₹50 lakh per patient.',
+  //     source: 'MoHFW',
+  //     time: 'May 5–6, 2026',
+  //     url: 'https://mohfw.gov.in/'
+  //   },
+  //   {
+  //     category: 'tech',
+  //     catLabel: 'Health Tech',
+  //     headline: 'SAHI: Strategy for AI in Healthcare for India launched',
+  //     summary: 'India became the first nation in the WHO South-East Asia region to launch a national AI-in-healthcare strategy. Now integrated into ABDM and screening programmes via the National NCD Initiative.',
+  //     source: 'MoHFW / NHA',
+  //     time: 'Feb 2026',
+  //     url: 'https://abdm.gov.in/'
+  //   },
+  //   {
+  //     category: 'public',
+  //     catLabel: 'Public Health',
+  //     headline: 'Swachhata Pakhwada 2026 launched to strengthen workplace hygiene',
+  //     summary: 'Ministry of Parliamentary Affairs launched a fortnight-long cleanliness drive, anchored to the Swachh Bharat Abhiyan — emphasising infection control and clean working environments in public health institutions.',
+  //     source: 'PIB / Govt of India',
+  //     time: 'May 2026',
+  //     url: 'https://www.pib.gov.in/'
+  //   }
+  // ];
+  async function loadUpdates() {
+    const res = await fetch('http://localhost:3000/api/today');
+    const data = await res.json();
+    return data.updates;
+  }
+
+  const updates = await loadUpdates();
+  renderNews();
+
+  // === DATE & GREETING ===
+  function setDateAndGreeting() {
+    const now = new Date();
+    const opts = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+    document.getElementById('todayDate').textContent = now.toLocaleDateString('en-IN', opts);
+    const h = now.getHours();
+    let g = 'Good evening';
+    if (h < 12) g = 'Good morning';
+    else if (h < 17) g = 'Good afternoon';
+    document.getElementById('greeting').textContent = `${g} — here's your India health briefing.`;
+  }
+
+  // === RENDER ===
+  let activeFilter = 'all';
+  function renderNews() {
+    const grid = document.getElementById('newsGrid');
+    grid.innerHTML = '';
+    const filtered = activeFilter === 'all'
+      ? updates
+      : updates.filter(u => u.category === activeFilter);
+
+    filtered.forEach((u, i) => {
+      const card = document.createElement('article');
+      card.className = 'news-card';
+      card.style.animationDelay = `${i * 60}ms`;
+      card.innerHTML = `
+        <div class="card-top">
+          <span class="card-number">${String(i + 1).padStart(2, '0')}</span>
+          <span class="category-badge cat-${u.category}">${u.catLabel}</span>
+        </div>
+        <h3>${u.headline}</h3>
+        <p>${u.summary}</p>
+        <a class="read-more" href="${u.url}" target="_blank" rel="noopener">
+          Open source →
+        </a>
+        <div class="card-meta">
+          <span class="source-name">${u.source}</span>
+          <span class="timestamp">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            ${u.time}
+          </span>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  // === FILTERS ===
+  document.getElementById('filterBar').addEventListener('click', (e) => {
+    if (!e.target.matches('.filter-btn')) return;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    activeFilter = e.target.dataset.cat;
+    renderNews();
+  });
+
+  // === INIT ===
+  setDateAndGreeting();
+  renderNews();
+</script>
+
+</body>
+</html>
